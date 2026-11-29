@@ -121,7 +121,6 @@ const WEEK_MIN_RESPONSES=10;
 const TOP_LIMIT=7;
 const qs=new URLSearchParams(location.search);
 const API_BASE=window.TERRA_API_URL||qs.get('api')||DEFAULT_API_BASE;
-const FLOW=Number(qs.get('flow')||40);
 const state={data:null,tab:'topWeek',schoolId:null};
 
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
@@ -150,7 +149,6 @@ function normalizeFirebasePublicData(data){
 }
 const TERRA_PUBLIC_FB_URL='https://terra-dashboards-default-rtdb.europe-west1.firebasedatabase.app/published/flow40/public.json';
 async function loadLiveData(){
-  if(FLOW!==40)throw new Error('Этот сайт поддерживает Firebase-данные только для потока 40.');
   const timeouts=[12000,16000];
   let data;
   for(let attempt=0;attempt<timeouts.length;attempt++){
@@ -179,7 +177,7 @@ async function loadLiveData(){
   if(!data || typeof data!=='object')throw new Error('Ответ Firebase пустой или не является объектом JSON.');
   if(data.view!=='public')throw new Error('Поле view: ожидалось public, получено '+String(data.view));
   if(data.schemaVersion!=='1.5')throw new Error('Поле schemaVersion: ожидалось 1.5, получено '+String(data.schemaVersion));
-  if(Number(data.flow?.id)!==40)throw new Error('Поле flow.id: ожидалось 40, получено '+String(data.flow?.id));
+  if(!Number.isSafeInteger(Number(data.flow?.id))||Number(data.flow.id)<1)throw new Error('Firebase вернул некорректный номер потока.');
   if(!data.meta?.generatedAt)throw new Error('Нет meta.generatedAt в полном JSON Firebase.');
   if(!data.schools || typeof data.schools!=='object')throw new Error('Нет раздела schools в полном JSON Firebase.');
   if(!data.periods || typeof data.periods!=='object')throw new Error('Нет раздела periods в полном JSON Firebase.');
